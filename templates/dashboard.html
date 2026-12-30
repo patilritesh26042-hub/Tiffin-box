@@ -1,0 +1,32 @@
+{% extends "index.html" %} {% block content %}
+<h1>Dashboard</h1>
+<div class="row g-3 mb-3">
+  {% for k,v in stats.items() %}
+  <div class="col-6 col-lg">
+    <div class="panel">
+      {{ k }}
+      <div class="h2">{{ v|round|int }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  {% for c in charts %}
+  <div class="{{ 'col-12' if loop.first else 'col-md-6' }}">
+    <div class="panel">
+      <h2 class="h5">{{ c[0] }}</h2>
+      <div style="height: 280px"><canvas id="c{{ loop.index0 }}"></canvas></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  {{ charts|tojson }}.forEach(([title, type, labels, data], i) => new Chart(document.getElementById('c'+i), {
+    type, data: {labels, datasets: [{label: title, data, borderColor: '#c8372d',
+      backgroundColor: type === 'line' ? '#c8372d' : ['#f2a71b','#c8372d','#2f7d4f','#3b1f3f','#3a86a8']}]},
+    options: {maintainAspectRatio: false}
+  }));
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "index.html" %}
+{% block fields %}
+{% for n,l,t in [('name','Name','text'),('phone','Phone','tel'),('email','Email','email'),('city','City','text')] %}
+<label class="form-label">{{ l }}</label>
+<input class="form-control mb-3" type="{{ t }}" name="{{ n }}" value="{{ item[n] }}" {{ 'required' if n in ['name','phone'] }}>
+{% endfor %}
+{% endblock %}

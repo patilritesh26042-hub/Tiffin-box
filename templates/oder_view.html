@@ -1,0 +1,20 @@
+{% extends "index.html" %} {% block head %}
+<th>Customer</th>
+<th>Item</th>
+<th>Qty</th>
+<th>Total</th>
+<th>Status</th>
+<th>Date</th>
+{% endblock %} {% block cells %}
+<td>{{ r.customer }}</td>
+<td>{{ r.food }}</td>
+<td>{{ r.qty }}</td>
+<td>₹{{ '%.2f'|format(r.total) }}</td>
+<td>
+  <span
+    class="badge text-bg-{{ {'Pending':'warning','Preparing':'info','Delivered':'success','Cancelled':'secondary'}[r.status] }}"
+    >{{ r.status }}</span
+  >
+</td>
+<td>{{ r.created }}</td>
+{% endblock %}

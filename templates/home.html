@@ -1,0 +1,15 @@
+{% extends "index.html" %} {% block content %}
+<h1 class="display-4 my-4">What’s cooking, {{ session.name }}?</h1>
+<div class="row g-3">
+  {% for r,l,t in [('order','Orders','Take and track
+  orders'),('customer','Customers','Manage customer details'),('food','Food
+  items','Browse the menu'),('category','Categories','Menu sections')] %}
+  <div class="col-md-6">
+    <a class="panel tile" href="{{ url_for('view', res=r) }}"
+      ><h2 class="h4">{{ l }}</h2>
+      {{ t }}</a
+    >
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

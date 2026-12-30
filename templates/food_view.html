@@ -1,0 +1,11 @@
+{% extends "index.html" %} {% block head %}
+<th>Name</th>
+<th>Category</th>
+<th>Price</th>
+<th>Available</th>
+{% endblock %} {% block cells %}
+<td>{{ r.name }}</td>
+<td>{{ r.category }}</td>
+<td>₹{{ '%.2f'|format(r.price) }}</td>
+<td>{{ r.available }}</td>
+{% endblock %}

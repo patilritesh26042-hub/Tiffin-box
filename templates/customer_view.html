@@ -1,0 +1,11 @@
+{% extends "index.html" %} {% block head %}
+<th>Name</th>
+<th>Phone</th>
+<th>Email</th>
+<th>City</th>
+{% endblock %} {% block cells %}
+<td>{{ r.name }}</td>
+<td>{{ r.phone }}</td>
+<td>{{ r.email }}</td>
+<td>{{ r.city }}</td>
+{% endblock %}

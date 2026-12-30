@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiffin Box | Food Ordering</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+body{background:#f5f7f3;color:#2b1a2f;min-height:100vh}
+h1,h2,.navbar-brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+.navbar{background:#3b1f3f}
+.btn-primary{--bs-btn-bg:#c8372d;--bs-btn-border-color:#c8372d;--bs-btn-hover-bg:#a52a22;--bs-btn-hover-border-color:#a52a22}
+.panel{background:#fffffff0;border-radius:14px;border-top:5px solid #f2a71b;padding:1.5rem;animation:rise .5s ease}
+.tile{display:block;text-decoration:none;color:inherit;transition:transform .2s}
+.tile:hover{transform:translateY(-6px) rotate(-1deg)}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+{% if session.role %}
+<nav class="navbar navbar-expand-lg navbar-dark"><div class="container">
+  <a class="navbar-brand" href="{{ url_for('home') }}">Tiffin Box</a>
+  <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="nav">
+    <ul class="navbar-nav me-auto">
+      <li><a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+      {% for r,l in [('food','Food items'),('category','Categories'),('customer','Customers'),('order','Orders')] %}
+      <li><a class="nav-link {{ 'active' if res==r }}" href="{{ url_for('view', res=r) }}">{{ l }}</a></li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <span class="text-white me-2">{{ session.name }} ({{ session.role }})</span>
+      <button class="btn btn-sm btn-warning">Log out</button>
+    </form>
+  </div>
+</div></nav>
+{% endif %}
+<main class="container py-4">
+{% for cat,msg in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+{% block content %}
+{% if mode == 'list' %}
+<div class="panel">
+  <div class="d-flex justify-content-between"><h1 class="h3">{{ res.title() }} records ({{ total }})</h1>
+  {% if can_edit %}<a class="btn btn-primary" href="{{ url_for('form', res=res) }}">Add {{ res }}</a>{% endif %}</div>
+  <form class="row g-2 my-2">
+    <div class="col-md"><input class="form-control" name="q" value="{{ q }}" placeholder="Search"></div>
+    {% if filters %}<div class="col-md-3"><select class="form-select" name="f"><option value="">All</option>
+      {% for x in filters %}<option {{ 'selected' if x==f }}>{{ x }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="col-auto"><button class="btn btn-dark">Search</button> <a class="btn btn-outline-secondary" href="{{ url_for('view', res=res) }}">Reset</a></div>
+  </form>
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>ID</th>{% block head %}{% endblock %}{% if can_edit %}<th>Actions</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for r in rows %}<tr><td>{{ r.id }}</td>{% block cells scoped %}{% endblock %}
+      {% if can_edit %}<td class="text-nowrap">
+        <a class="btn btn-sm btn-outline-dark" href="{{ url_for('form', res=res, id=r.id) }}">Edit</a>
+        <form class="d-inline" method="post" action="{{ url_for('delete', res=res, id=r.id) }}" onsubmit="return confirm('Delete this record?')">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      </td>{% endif %}</tr>
+    {% else %}<tr><td colspan="8">No records found. Reset the search or add one.</td></tr>{% endfor %}
+    </tbody></table></div>
+  <ul class="pagination flex-wrap">{% for p in range(1, pages+1) %}
+    <li class="page-item {{ 'active' if p==page }}"><a class="page-link" href="{{ url_for('view', res=res, q=q, f=f, page=p) }}">{{ p }}</a></li>{% endfor %}</ul>
+</div>
+{% elif mode == 'form' %}
+<div class="panel mx-auto" style="max-width:560px">
+  <h1 class="h3">{{ 'Edit' if id else 'Add' }} {{ res }}</h1>
+  <form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {% block fields %}{% endblock %}
+    <button class="btn btn-primary">Save {{ res }}</button>
+    <a class="btn btn-link" href="{{ url_for('view', res=res) }}">Cancel</a>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if (window.THREE) {
+  const R = new THREE.WebGLRenderer({canvas: document.getElementById('bg'), alpha: true, antialias: true});
+  const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(60, 1, .1, 100); C.position.z = 14;
+  const L = new THREE.DirectionalLight(0xffffff, .8); L.position.set(3, 4, 5);
+  S.add(L, new THREE.AmbientLight(0xffffff, .5));
+  const geo = [new THREE.TorusGeometry(.6,.28,16,32), new THREE.SphereGeometry(.6,24,24), new THREE.ConeGeometry(.6,1.1,3)];
+  const col = [0xf2a71b, 0xc8372d, 0x2f7d4f];
+  const items = Array.from({length: 18}, (_, i) => {
+    const m = new THREE.Mesh(geo[i%3], new THREE.MeshStandardMaterial({color: col[i%3], transparent: true, opacity: .55}));
+    m.position.set(Math.random()*24-12, Math.random()*14-7, Math.random()*-6); S.add(m); return m;
+  });
+  const size = () => { R.setSize(innerWidth, innerHeight); C.aspect = innerWidth/innerHeight; C.updateProjectionMatrix(); R.render(S, C); };
+  addEventListener('resize', size); size();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) (function loop(t) {
+    items.forEach((m, i) => { m.rotation.x += .006; m.rotation.y += .009; m.position.y += Math.sin(t/900+i)*.004; });
+    R.render(S, C); requestAnimationFrame(loop);
+  })(0);
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
